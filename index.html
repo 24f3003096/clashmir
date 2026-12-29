@@ -168,22 +168,6 @@ body #h #ex::before,body #h #ex::after{content:none}
 #cm.paint .pill svg{width:4cqw;height:4cqw;color:#f4c766}
 #cm.paint #sr{left:33%;top:78.5%;width:32.9%;height:10.8%;border:0;background:none;box-shadow:none;font-size:3cqw}
 </style>
-<style>
-#boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#2a160a;container-type:size;display:grid;place-content:center;justify-content:center;transition:opacity .5s;font-family:Georgia,serif;color:#f6d793;text-shadow:0 2px 3px #000}
-#boot.done{opacity:0;pointer-events:none}
-#boot:before{content:'';position:absolute;inset:-20px;background:url(assets/loading_screen.webp) center/cover;filter:blur(14px) brightness(.6)}
-#bs{position:relative;width:min(max(100cqw,177.9cqh),min(100cqw,177.9cqh)*1.02);aspect-ratio:2576/1448;container-type:inline-size;justify-self:center}
-#bs>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#bs p{position:absolute;margin:0;left:0;right:0;text-align:center;transform:translateY(-50%);white-space:nowrap}
-#bst{top:76.9%;font-size:2cqw}
-#bbar{position:absolute;left:25.8%;width:48.55%;top:81.2%;height:3.3%}
-#bfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff9d1c,#ffe27a 65%,#35d6a5);box-shadow:0 0 1.2cqw #ffc64d;transition:width .3s}
-#btip{top:92.3%;font-size:1.35cqw;transition:opacity .35s}
-#btip:before{content:'⚙';display:inline-block;color:#ffd36a;margin-right:.6em;font-size:1.4em;animation:bspin 2.5s linear infinite}
-#bft{top:97.1%;font-size:1.05cqw}#bft small{opacity:.65;margin-left:1em}
-@keyframes bspin{to{rotate:360deg}}
-</style>
-<div id=boot><div id=bs><img src=assets/loading_screen.webp alt="Clashmir, loading assets"><p id=bst role=status>Loading UI textures... (0%)</p><div id=bbar><div id=bfill></div></div><p id=btip></p><p id=bft>Preparing audio, maps, and textures · Please wait<small>Created by Mueed Nisar</small></p></div></div>
 <div id=clashmir-wood-bg aria-hidden=true></div><div id=ld role=status hidden><p id=ldt></p><div><button id=ldr>Retry</button><button id=ldc>Cancel</button></div></div><canvas id=c width=1280 height=720></canvas><div id=t><div id=j><div id=k></div></div></div><div id=h><button id=pa>Pause</button><button id=tg>Touch</button><button id=mu></button><button id=ex aria-label="Leave match">Exit</button></div><div id=ask role=dialog aria-modal=true aria-labelledby=askt hidden><div><h3 id=askt class=sr>Leave match?</h3><div class=askb><b>Leave this match?</b><p id=askn></p></div><button id=no aria-label=Stay></button><button id=yes aria-label="Exit match"></button><button id=askx aria-label=Close></button></div></div>
 <div id=m><div id=start><div class=art style="--a:1.778;background-image:url(assets/clashmir_start.webp)"><button id=ps aria-label="Press start"></button></div></div>
 <div id=title hidden><div class=art style="--a:1.922;background-image:url(assets/clashmir_modes.webp)"><button id=bo aria-label="Offline Against AI"></button><button id=bn aria-label="Online Room-Based"></button></div></div>
@@ -528,18 +512,5 @@ dead=[];
 let last=0,acc=0;function loop(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));acc+=dt;last=t;while(acc>=1/60){acc-=1/60;if(run&&(!paused||net)){if(net&&net.role=='guest'){guestTick();f.forEach(VoiceManager.watch);continue}if(stop>0){stop--;if(flash>0&&stop<4)flash--}else{update();flash=Math.max(0,flash-1);for(const k in hit)delete hit[k];for(const r of Object.values(remote))r.hit={}}shake*=.86;f.forEach(VoiceManager.watch)}else T++}
  if(run&&net?.role=='guest')glide(dt);
  if(run)draw();else{g.setTransform(1,0,0,1,0,0);{const w=Math.max(W,1280)*1.06;const im=bg(+$($('onl').hidden?'st':'st2').value);if(im.naturalWidth)g.drawImage(im,(W-w)/2+Math.sin(t/4000)*30,(720-w*9/16)/2,w,w*9/16)}}requestAnimationFrame(loop)}requestAnimationFrame(loop);botUI();portraits();
-// staged boot: menu and lobby assets block; fighter and weapon sheets stay lazy
-(()=>{const TIPS=["Each fighter's playstyle is inspired by Kashmiri crafts and traditions. Watch out for Wan-Veer's ground slam!", "Time your dodge right before impact to slip through heavy swings without taking knockback.", "Light attacks build quick combos—save Heavy and Special moves to finish off high-damage foes.", "Naesh-Rung thrives on rhythm and speed—keep moving to chain dual-sickle strikes.", "Shahi-Baaz rules the skies—use vertical pressure to keep the falconer grounded.", "Tandoor-Kaar brings the heat with ember-charged tools—don't get cornered.", "Tumbak-Saaz and Karnai-Saaz control space with sound shockwaves; close the gap carefully.", "Shikara-Veer and Dael-Veer pack heavy oar reach—bait their swing, then punish the recovery.", "You can edit your username anytime inside your Player Profile or the lobby slot.", "Adjust Music, SFX, and Voice separately in Audio Settings for your ideal battle mix."];
-let n=0;const tip=()=>{const e=$('btip');e.style.opacity=0;setTimeout(()=>{e.textContent='TIP: '+TIPS[n++%TIPS.length];e.style.opacity=1},350)};tip();const spin=setInterval(tip,3500);
-const flat=v=>typeof v=='string'?[v]:Object.values(v||{}).flatMap(flat),isImg=u=>/\.(webp|png|jpe?g)$/.test(u);
-const ui=[...new Set(['assets/images/wood_screen_bg.jpg',...flat(A.ui).filter(isImg),...($('m').innerHTML.match(/assets\/[\w\/-]+\.(webp|png|jpg)/g)||[])])];
-const jobs=[...ui.map(u=>['Loading UI textures',()=>asset(u)]),...A.bg.map(u=>['Loading stage maps',()=>asset(u)]),
- ...[AUDIO_CONFIG.menu,AUDIO_CONFIG.stages[AUDIO_CONFIG.stageOrder[0]]].map(u=>['Loading valley audio',()=>fetch(u).then(r=>r.blob())])];
-let done=0,over=false;const menuEl=$('m');menuEl.inert=true;
-const show=label=>{const p=Math.round(done/jobs.length*100);$('bfill').style.width=p+'%';$('bst').textContent=`${label}... (${p}%)`};
-const finish=()=>{if(over)return;over=true;clearInterval(spin);menuEl.inert=false;$('boot').classList.add('done');setTimeout(()=>$('boot').remove(),600);shared().catch(()=>{})};
-// each file gives up after 6 s and the whole screen after 15 s
-Promise.all(jobs.map(([label,run])=>Promise.race([run(),new Promise(ok=>setTimeout(ok,6000))]).catch(()=>{}).then(()=>{done++;if(!over)show(label)}))).then(()=>setTimeout(finish,300));
-setTimeout(finish,15000)})();
 </script>
 <script src="clashmir.js"></script>
