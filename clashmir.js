@@ -61,7 +61,7 @@ function settings(){paint('Settings','settings_panel.png',1602/1309,'89.9%','7.1
  $('sh').onclick=()=>{S.hapticsEnabled=!S.hapticsEnabled;store();label();triggerHaptic(20)};
  $('sl').onclick=()=>{S.joystick=!S.joystick;store();label()};
  for(const[id,k]of[['sz','size'],['so','opacity']]){const el=$(id);el.value=S[k];fill(el);el.oninput=()=>{S[k]=+el.value;fill(el);store()}}
- $('sr').onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){P={...P0,used:{},displayName:P.displayName};save('clashmir_profile',P);b.textContent='Progress reset'}else{b.dataset.ok=1;b.textContent='Are you sure? Tap again'}};
+ $('sr').onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){P={...P0,used:{},displayName:P.displayName};save('clashmir_profile',P);memLevel=1;try{localStorage.removeItem(LK)}catch{}updateLevelDenoter();b.textContent='Progress reset'}else{b.dataset.ok=1;b.textContent='Are you sure? Tap again'}};
  label()}
 function music(){triggerHaptic(15);audioCard()}
 document.querySelector('#audio>button').onclick=audioCard;
@@ -98,7 +98,7 @@ $('ps').onclick=()=>valid(P.displayName)?screen_('title'):askName();
 // ---- invisible hotspots over the painted buttons (left, top, width, height in %) ----
 const spot=(screen,label,x,y,w,h,fn)=>{const b=document.createElement('button');b.setAttribute('aria-label',label);b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
  b.onpointerdown=()=>{triggerHaptic(15);flash(b,'#ffd060')};b.onclick=()=>fn(b);$(screen).querySelector('.art').append(b)};
-spot('start','Profile',1,2,15,9,profile);spot('start','Settings',94,2,5,8,settings);spot('start','Music',94,11,5,8,music);
+spot('start','Profile',.6,1.2,22,9.6,profile);spot('start','Settings',94,2,5,8,settings);spot('start','Music',94,11,5,8,music);
 spot('start','Exit',1,90,5,9,leaveApp);spot('start','About',94,90,5,9,about);
 spot('title','Back',2,3,9,8,()=>screen_('start'));spot('title','Settings',90,3,4.5,8,settings);spot('title','Sound',94.7,3,4.5,8,music);
 $('ps').addEventListener('pointerdown',()=>{triggerHaptic(20);flash($('ps'),'#ffd060')});
@@ -107,7 +107,33 @@ $('pa').addEventListener('click',()=>{if(mode=='cpu'&&paused){resume=true;settin
 // ---- stats, hit and KO haptics ----
 const win0=victory;victory=function(r){if(run){const o=r.list[me],won=r.w==me;let gain=0;if(o){const n=nm(o.id);P.matches++;P.kos+=o.ko;gain=20+10*o.ko+(won?50:0);P.xp+=gain;
  P.wins+=won;P.winStreak=won?P.winStreak+1:0;P.used[n]=(P.used[n]||0)+1;P.favoriteFighter=Object.keys(P.used).sort((a,b)=>P.used[b]-P.used[a])[0];save('clashmir_profile',P)}
- window.matchXP={gain,xp:P.xp,next:nextXP(),rank:rank()};if(won)triggerHaptic([50,40,80])}win0(r)};
+ window.matchXP={gain,xp:P.xp,next:nextXP(),rank:rank()};if(won){advanceLevel();triggerHaptic([50,40,80])}}win0(r)};
 let last=null;setInterval(()=>{const o=run&&f[me];if(!o){last=null;return}if(last){if(o.ko>last.ko)triggerHaptic([50,40,80]);else if(o.dmg>last.dmg)triggerHaptic(35)}last={dmg:o.dmg,ko:o.ko}},50);
+// ---- level badge (sits over the painted level plate on the start screen) ----
+const LK='clashmir_level',getLevel=()=>{try{const n=parseInt(localStorage.getItem(LK),10);return n>0?n:memLevel}catch{return memLevel}};
+let memLevel=1;
+const badge=document.createElement('div');badge.id='lvl';badge.innerHTML='<b></b><span></span>';$('start').querySelector('.art').append(badge);
+window.updateLevelDenoter=()=>{const n=getLevel(),[num,label]=badge.children;num.textContent=n;num.style.fontSize=n>99?'7cqw':'';label.textContent=n>3?'ENDLESS':'LEVEL '+n};
+const advanceLevel=()=>{memLevel=getLevel()+1;try{localStorage.setItem(LK,memLevel)}catch{}updateLevelDenoter()};
+updateLevelDenoter();addEventListener('pageshow',updateLevelDenoter);
+
+// ---- Rules & Controls ----
+const RULES_BTN='assets/images/rules_btn.png',RULES_PANEL='assets/images/rules_panel.webp'; 
+const rb=document.createElement('button');rb.className='rbtn';rb.setAttribute('aria-label','Rules and Controls');rb.textContent='Rules & Controls';
+const bi=new Image;bi.alt='';bi.onload=()=>{rb.replaceChildren(bi);rb.classList.add('art-ok')};bi.src=RULES_BTN;
+$('start').querySelector('.art').append(rb);
+const RM=document.createElement('div');RM.id='rules';RM.hidden=true;RM.setAttribute('role','dialog');RM.setAttribute('aria-modal','true');RM.setAttribute('aria-label','Rules and Controls');
+RM.innerHTML='<div class=rwrap><img alt="Rules and Controls"><button id=rclose aria-label=Close>CLOSE</button></div>';
+document.body.append(RM);
+const wrap=RM.firstChild,pi=wrap.querySelector('img'),rc=wrap.querySelector('button');
+pi.onerror=()=>{wrap.className='rfall';pi.remove();rc.insertAdjacentHTML('beforebegin','<h2>Rules &amp; Controls</h2><p>Knock rivals off the stage. Each fighter has 3 lives; the last one standing wins. Higher damage % means you fly farther.</p><p><b>Move:</b> Joystick or A / D<br><b>Jump (twice):</b> Space<br><b>Light attack:</b> J<br><b>Heavy attack:</b> K<br><b>Throw:</b> L<br><b>Special:</b> E, when charged</p>')};
+pi.src=RULES_PANEL;
+const openRules=()=>{RM.hidden=false;$('m').inert=true;rc.focus()};
+const closeRules=()=>{if(RM.hidden)return;RM.hidden=true;$('m').inert=false;rb.focus()};
+rb.onclick=()=>{triggerHaptic(15);openRules()};
+RM.onclick=e=>{if(e.target==RM||e.target==rc)closeRules()};
+// capture phase, so the game's own Escape handler does not also leave the screen
+addEventListener('keydown',e=>{if(RM.hidden)return;e.stopImmediatePropagation();if(e.key=='Escape'){e.preventDefault();closeRules()}},true);
+
 apply();muted();
 })();
