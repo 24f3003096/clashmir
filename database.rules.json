@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "publicRooms": {
+      ".read": true,
+      "$code": {
+        ".write": "$code.length <= 8",
+        "roomName": { ".validate": "newData.isString() && newData.val().length <= 40" }
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "$code.length <= 8",
+        ".write": "$code.length <= 8"
+      }
+    }
+  }
+}
